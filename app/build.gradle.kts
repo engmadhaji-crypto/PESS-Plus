@@ -1,110 +1,48 @@
 
-package com.pessplus.app
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+}
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
+android {
+    namespace = "com.pessplus.app"
+    compileSdk = 35
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        PessDatabase.getDatabase(applicationContext)
-        setContent {
-            PessApp()
-        }
+    defaultConfig {
+        applicationId = "com.pessplus.app"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PessApp() {
-    CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl
-    ) {
-        MaterialTheme {
-            Scaffold(
-                topBar = {
-                    CenterAlignedTopAppBar(
-                        title = { Text("PESS Plus") }
-                    )
-                }
-            ) { padding ->
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    item {
-                        Text(
-                            "نظام إدارة العقود والدفعات",
-                            style = MaterialTheme.typography.headlineSmall
-                        )
-                    }
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.02.00"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.core:core-ktx:1.15.0")
 
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp)
-                        ) {
-                            Column(Modifier.padding(18.dp)) {
-                                Text("العملة المعتمدة")
-                                Text(
-                                    "الريال اليمني (YER)",
-                                    style = MaterialTheme.typography.headlineSmall
-                                )
-                                Text("يعمل التطبيق محلياً دون الإنترنت.")
-                            }
-                        }
-                    }
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 
-                    item {
-                        ModuleCard("العملاء", "إدارة بيانات العملاء")
-                    }
-                    item {
-                        ModuleCard("العقود", "إنشاء العقود وربطها بالعملاء")
-                    }
-                    item {
-                        ModuleCard("الدفعات", "تسجيل الدفعات ومراجعتها")
-                    }
-                    item {
-                        ModuleCard("الزيادات", "سجلات مستقلة مرتبطة بالعقود")
-                    }
-                    item {
-                        ModuleCard("التقارير", "تقارير مالية وأرباح")
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ModuleCard(
-    title: String,
-    description: String
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp)
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge
-            )
-            Text(description)
-        }
-    }
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }
